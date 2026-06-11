@@ -162,6 +162,15 @@ tr.fresh-MID td{animation:fm 1s ease-out}
 @keyframes fb{from{background:rgba(232,85,79,.1)}to{background:transparent}}
 @keyframes fm{from{background:rgba(217,161,60,.1)}to{background:transparent}}
 
+.newpill{
+   position:fixed;left:50%;transform:translateX(-50%);bottom:44px;z-index:20;
+   font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:.08em;
+   padding:7px 16px;border-radius:999px;cursor:pointer;display:none;
+   background:#1c2c40;color:#9ec5ec;border:1px solid #2e4a6b;
+   box-shadow:0 4px 16px rgba(0,0,0,.45);
+}
+.newpill:hover{background:#233650}
+.newpill.show{display:block}
 .empty{
    padding:70px 20px;text-align:center;color:var(--faint);
    font-family:var(--sans);font-size:12px;letter-spacing:.04em;
@@ -230,6 +239,8 @@ footer .right{margin-left:auto;color:var(--faint)}
    <div class="empty" id="empty"><b>AWAITING PRINTS</b>connected — the wire is quiet</div>
 </div>
 
+<button class="newpill" id="newpill">&#9650; 0 NEW</button>
+
 <footer id="foot">
    <span id="f-count">0 / 0 shown</span>
    <span class="pause-note">Feed paused — new prints buffered</span>
@@ -285,6 +296,8 @@ function fmtTheo(a){
 }
 
 function render(){
+   pending=0;
+   pill.classList.remove("show");
    const f=state.filters;
    const visible=state.alerts.filter(a=>passes(a,f));
    const frag=document.createDocumentFragment();
@@ -308,12 +321,36 @@ function onAlert(a,liveTail){
    $("s-ask").textContent=s.ASK;$("s-bid").textContent=s.BID;$("s-mid").textContent=s.MID;
    if(state.paused)return;
    if(passes(a,state.filters)){
+      if(!pinned){           // reading mid-list: buffer instead of shifting rows
+         pending++;
+         pill.textContent=`▲ ${pending} NEW`;
+         pill.classList.add("show");
+         return;
+      }
       empty.style.display="none";
       feed.prepend(rowEl(a,liveTail));
       while(feed.children.length>MAX_RENDER)feed.lastChild.remove();
       updateFoot(feed.children.length);
    }
 }
+
+/* ── scroll-aware buffering: prepends pause while scrolled into the list ── */
+const wrap=$("wrap"), pill=$("newpill");
+let pinned=true, pending=0;
+function catchUp(){
+   pending=0;
+   pill.classList.remove("show");
+   pinned=true;
+   render();
+}
+wrap.addEventListener("scroll",()=>{
+   if(wrap.scrollTop<30){
+      if(!pinned)catchUp();
+   }else{
+      pinned=false;
+   }
+},{passive:true});
+pill.addEventListener("click",()=>{wrap.scrollTo({top:0});catchUp()});
 
 /* ── filters ── */
 $("f-sym").addEventListener("input",e=>{state.filters.sym=e.target.value.trim().toUpperCase();render()});
