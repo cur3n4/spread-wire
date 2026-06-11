@@ -57,6 +57,11 @@ def main():
       args.type = args.type or "CALENDAR"
       args.web = args.web or DEFAULT_PORT
 
+   # resolve the key first: before the server starts or the browser opens,
+   # so the first-run prompt is the only thing asking for attention.
+   # replay mode reads a local file and needs no key at all.
+   key = None if args.replay else api_key()
+
    out = open(args.out, "a", encoding="utf-8") if args.out else None
    use_color = sys.stdout.isatty() or os.environ.get("CLICOLOR_FORCE") == "1"
    web_push = None
@@ -87,7 +92,6 @@ def main():
 
    from .feeds import discover_universe, live
 
-   key = api_key()
    parents = args.live
    if parents == ["STOCKS"]:
       print("discovering optionable single-name universe...", flush=True)
