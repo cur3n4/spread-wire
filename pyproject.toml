@@ -1,0 +1,20 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "spread-wire"
+version = "0.1.0"
+description = "Live executed calendar-spread alerts from the OPRA options tape (Databento)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+   "databento>=0.79",
+   "tzdata; platform_system == 'Windows'",
+]
+
+[project.scripts]
+spread-wire = "spread_wire.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["spread_wire"]
