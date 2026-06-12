@@ -1,7 +1,7 @@
 # Spread Wire
 
 Live executed **calendar-spread** alerts reconstructed from the OPRA options
-tape, with a Trade Alert-style console feed and a local web dashboard.
+tape, streamed as a Trade Alert-style color-coded console feed.
 
 Legs of a multi-leg execution print on the same venue with the same nanosecond
 timestamp; Spread Wire clusters those prints, classifies the package
@@ -43,8 +43,8 @@ spread-wire
 
 The zero-argument default: prompts for your Databento API key on first run
 (stored in the per-user config dir), discovers every optionable single-name
-underlying (indices and ETFs excluded), streams live calendar-spread alerts,
-and serves the dashboard at <http://localhost:8412>.
+underlying (indices and ETFs excluded), and streams live calendar-spread
+alerts to the console.
 
 Useful flags:
 
@@ -60,10 +60,10 @@ Useful flags:
 | `--record tape.dbn` | capture the raw feed for free re-analysis |
 | `--start 2026-06-10T19:56:00Z --duration 150` | intraday replay (last 24h) |
 | `--replay file.csv` | run a historical tcbbo CSV through the engine |
-| `--web 9000` | dashboard on a different port |
+| `--dark` | keep the terminal's background and bright colors (default is a white console) |
 
 ## License note
 
-Market data is licensed for your own use. Don't expose the dashboard or
-redistribute the alerts publicly — real-time OPRA redistribution requires a
+Market data is licensed for your own use. Don't redistribute the alerts
+publicly — real-time OPRA redistribution requires a
 separate (expensive) agreement.

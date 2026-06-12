@@ -18,7 +18,6 @@ jobs:
          - run: pip install . pyinstaller
          - run: >
               pyinstaller --onefile --console --name SpreadWire
-              --add-data "spread_wire/index.html;spread_wire"
               launcher.py
          - uses: actions/upload-artifact@v4
            with:

@@ -58,12 +58,20 @@ ETF_ROOTS = {
 }
 
 # Trade Alert-style coloring: green = bought at ask, red = sold at bid,
-# yellow = traded at mid
+# yellow = traded at mid. Bright variants by default (dark terminals).
 CHIP_COLOR = {
    "ASK": "\033[92m", "BID": "\033[91m", "MID": "\033[93m",
    "BOT": "\033[92m", "SLD": "\033[91m", "?": "\033[93m",
 }
 BOLD, RESET = "\033[1m", "\033[0m"
+
+
+def light_palette():
+   """Switch to the dark ANSI variants, readable on white backgrounds."""
+   CHIP_COLOR.update({
+      "ASK": "\033[32m", "BID": "\033[31m", "MID": "\033[33m",
+      "BOT": "\033[32m", "SLD": "\033[31m", "?": "\033[33m",
+   })
 
 
 def parse_osi(symbol):

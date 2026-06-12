@@ -1,8 +1,7 @@
 """Spread Wire command-line entry point.
 
 Run with no arguments for the default experience: discover the single-name
-universe, stream live calendar-spread alerts, and serve the dashboard at
-http://localhost:8412.
+universe and stream live calendar-spread alerts to the console.
 """
 
 import argparse
@@ -10,9 +9,7 @@ import os
 import sys
 
 from .config import api_key
-from .engine import SpreadStream, colorize, replay
-
-DEFAULT_PORT = 8412
+from .engine import SpreadStream, colorize, light_palette, replay
 
 
 def main():
@@ -42,36 +39,36 @@ def main():
                    help="stop after this many seconds (required for replay into a closed market)")
    ap.add_argument("--stocks", action="store_true",
                    help="stream EQUS.MINI last-trade prices for the underlying column")
-   ap.add_argument("--web", type=int, metavar="PORT",
-                   help=f"serve the live dashboard at http://localhost:PORT")
+   ap.add_argument("--dark", action="store_true",
+                   help="dark mode: keep the terminal's own background and use the "
+                        "bright alert palette (default is a white console)")
    args = ap.parse_args()
 
-   # zero-arg default: single-name calendars with the dashboard served
-   default_mode = not args.live and not args.replay
-   if default_mode:
+   if not args.dark:
+      if os.name == "nt":
+         # constant string, never user input: cmd's `color` builtin paints the
+         # whole console window white-background/black-text
+         os.system("color f0")
+      light_palette()
+
+   # zero-arg default: live single-name calendars
+   if not args.live and not args.replay:
       args.live = ["STOCKS"]
       args.type = args.type or "CALENDAR"
-      args.web = args.web or DEFAULT_PORT
 
-   # resolve the key first, before the server or feeds start, so the
-   # first-run prompt is the only thing asking for attention.
+   # resolve the key first, before the feeds start, so the first-run prompt
+   # is the only thing asking for attention.
    # replay mode reads a local file and needs no key at all.
    key = None if args.replay else api_key()
 
    out = open(args.out, "a", encoding="utf-8") if args.out else None
    use_color = sys.stdout.isatty() or os.environ.get("CLICOLOR_FORCE") == "1"
-   web_push = None
-   if args.web:
-      from .web import start_web
-      web_push = start_web(args.web)
 
    def emit(line, data=None):
       print(colorize(line) if use_color else line, flush=True)
       if out:
          out.write(line + "\n")
          out.flush()
-      if web_push and data:
-         web_push(data)
 
    stream = SpreadStream(on_alert=emit, want_type=args.type, min_size=args.min_size,
                          min_near_days=args.min_near_days)
