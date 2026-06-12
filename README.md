@@ -44,7 +44,7 @@ spread-wire
 The zero-argument default: prompts for your Databento API key on first run
 (stored in the per-user config dir), discovers every optionable single-name
 underlying (indices and ETFs excluded), streams live calendar-spread alerts,
-and opens the dashboard at <http://localhost:8412>.
+and serves the dashboard at <http://localhost:8412>.
 
 Useful flags:
 
@@ -60,7 +60,7 @@ Useful flags:
 | `--record tape.dbn` | capture the raw feed for free re-analysis |
 | `--start 2026-06-10T19:56:00Z --duration 150` | intraday replay (last 24h) |
 | `--replay file.csv` | run a historical tcbbo CSV through the engine |
-| `--web 9000` / `--no-browser` | dashboard port / don't auto-open it |
+| `--web 9000` | dashboard on a different port |
 
 ## License note
 

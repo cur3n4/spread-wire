@@ -1,15 +1,13 @@
 """Spread Wire command-line entry point.
 
 Run with no arguments for the default experience: discover the single-name
-universe, stream live calendar-spread alerts, and open the dashboard at
+universe, stream live calendar-spread alerts, and serve the dashboard at
 http://localhost:8412.
 """
 
 import argparse
 import os
 import sys
-import threading
-import webbrowser
 
 from .config import api_key
 from .engine import SpreadStream, colorize, replay
@@ -46,19 +44,17 @@ def main():
                    help="stream EQUS.MINI last-trade prices for the underlying column")
    ap.add_argument("--web", type=int, metavar="PORT",
                    help=f"serve the live dashboard at http://localhost:PORT")
-   ap.add_argument("--no-browser", action="store_true",
-                   help="do not auto-open the dashboard in the default browser")
    args = ap.parse_args()
 
-   # zero-arg default: single-name calendars, dashboard, browser
+   # zero-arg default: single-name calendars with the dashboard served
    default_mode = not args.live and not args.replay
    if default_mode:
       args.live = ["STOCKS"]
       args.type = args.type or "CALENDAR"
       args.web = args.web or DEFAULT_PORT
 
-   # resolve the key first: before the server starts or the browser opens,
-   # so the first-run prompt is the only thing asking for attention.
+   # resolve the key first, before the server or feeds start, so the
+   # first-run prompt is the only thing asking for attention.
    # replay mode reads a local file and needs no key at all.
    key = None if args.replay else api_key()
 
@@ -68,9 +64,6 @@ def main():
    if args.web:
       from .web import start_web
       web_push = start_web(args.web)
-      if not args.no_browser:
-         threading.Timer(1.5, webbrowser.open,
-                         args=(f"http://localhost:{args.web}",)).start()
 
    def emit(line, data=None):
       print(colorize(line) if use_color else line, flush=True)
